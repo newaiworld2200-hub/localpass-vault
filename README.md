@@ -10,8 +10,7 @@
 - 下載按鈕：生活密碼小管家_0.1.0_x64-setup.exe
 - GitHub 實際下載檔名：LocalPassVault_0.1.0_x64-setup.exe
 - 檔案大小：約 197.27 MB
-- SHA256 驗證碼：C26DA3456DD6409CCCDB026C9762E897EA5CFD44863987CC5169E84E7BCFC519
-
+  
 ## 下載
 
 請到 GitHub Releases 下載最新的 Windows 安裝檔：
