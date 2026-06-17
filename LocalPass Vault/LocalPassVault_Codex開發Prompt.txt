@@ -1,0 +1,141 @@
+你是 Codex，請開始開發一個 Windows 單機版帳號密碼與重要密碼紀錄管理桌面程式，名稱為 LocalPass Vault。
+
+背景：
+使用者需要管理大量網路平台帳號、銀行帳號、不同公司或角色的登入身份，以及個人生活密碼紀錄。這個工具必須能在 Windows 單機執行，資料只保存在本機，不需要雲端、不需要伺服器、不需要註冊帳號。
+
+核心技術建議：
+- Desktop App：Tauri
+- Frontend：React + TypeScript
+- Backend：Rust Tauri commands
+- Database：SQLite
+- Encryption：Argon2id + AES-256-GCM
+- Target OS：Windows 10 / Windows 11
+
+請先完成 MVP，不要實作雲端同步、自動登入、瀏覽器外掛、手機 App、多使用者協作。
+
+MVP 必須包含：
+1. 第一次啟動時建立本機 vault。
+2. 使用者建立一組主密碼。
+3. 主密碼不得明文儲存。
+4. 使用 Argon2id 從主密碼派生加密金鑰。
+5. 使用 AES-256-GCM 加密所有敏感欄位。
+6. 使用 SQLite 保存資料。
+7. 使用者輸入主密碼後才能解鎖 vault。
+8. 錯誤主密碼不得讀取任何帳密資料。
+9. 新增 / 編輯紀錄時，第一個欄位是「管理類別」。
+10. 管理類別至少包含：
+    - 銀行帳號
+    - 網路註冊帳號
+    - 個人生活密碼紀錄
+11. 不同管理類別要顯示不同表單欄位。
+
+銀行帳號欄位：
+- 銀行名稱，必填，非加密，可搜尋
+- 分行名稱，可選，非加密
+- 使用者代號，必填，加密
+- 密碼，必填，加密
+- 第二組密碼 / 交易密碼，可選，加密
+- 帳號末五碼，可選，加密
+- 登入網址，可選，非加密
+- 備註，可選，加密
+
+網路註冊帳號欄位：
+- 平台名稱，必填，非加密，可搜尋
+- 平台網址 / 登入網址，可選，非加密
+- 帳號 / Email，必填，加密
+- 密碼，可選，加密
+- 登入方式，可選，例如 Email、手機、Google 登入、Facebook 登入
+- 備用信箱，可選，加密
+- 備註，可選，加密
+
+個人生活密碼紀錄欄位：
+- 名稱，必填，非加密，可搜尋
+- 類型，必填，例如 Wi-Fi、門鎖、行李箱、保險箱、PIN
+- 密碼 / PIN，必填，加密
+- 位置，可選，加密
+- 備註，可選，加密
+
+身份標籤需求：
+1. 使用者可以自行建立、編輯、刪除身份標籤。
+2. 標籤不是固定清單。
+3. 標籤可包含 name、color、description。
+4. 每筆紀錄可以套用多個身份標籤。
+5. 刪除標籤時，不刪除紀錄，只移除標籤關聯。
+6. 可依標籤搜尋與篩選。
+7. 標籤範例：公司 A、公司 B、客戶 A、個人、家庭、財務、管理員、測試帳號、正式環境。
+
+主畫面需求：
+1. 顯示 LocalPass Vault 標題。
+2. 上方有搜尋欄，可搜尋名稱、網址、銀行名稱、平台名稱、標籤。
+3. 左側有管理類別篩選：全部、銀行帳號、網路註冊帳號、個人生活密碼紀錄。
+4. 左側有身份標籤篩選。
+5. 中間顯示紀錄列表。
+6. 每筆紀錄顯示 title、category、tags。
+7. 每筆紀錄提供快速操作：
+   - 複製帳號 / 使用者代號
+   - 複製密碼
+   - 開啟登入網址
+   - 編輯
+   - 刪除
+8. 密碼預設遮蔽。
+
+新增 / 編輯頁需求：
+1. 第一個欄位為管理類別 select。
+2. 選擇不同管理類別後，動態顯示不同欄位。
+3. 支援選擇既有身份標籤。
+4. 支援在表單中快速新增身份標籤。
+5. 密碼欄位有顯示 / 隱藏功能。
+6. 密碼欄位可保留未修改狀態，避免編輯時不必要地覆蓋。
+
+資料庫建議：
+- vault_meta(id, kdf_salt, kdf_params, vault_version, created_at)
+- records(id, category, title, search_text, created_at, updated_at)
+- bank_account_details(record_id, bank_name, branch_name, user_code_enc, password_enc, transaction_password_enc, account_suffix_enc, login_url, notes_enc)
+- web_account_details(record_id, platform_name, login_url, username_enc, password_enc, login_method, recovery_email_enc, notes_enc)
+- personal_secret_details(record_id, secret_type, secret_value_enc, location_enc, notes_enc)
+- identity_tags(id, name, color, description, created_at, updated_at)
+- record_tags(record_id, tag_id)
+- settings(key, value)
+- audit_events(id, event_type, target_id, created_at)
+
+安全要求：
+1. SQLite 中不得出現明文密碼、明文備註、明文使用者代號。
+2. 主密碼不儲存。
+3. 每個加密欄位使用不同 nonce。
+4. 解鎖後金鑰只存在記憶體。
+5. App 鎖定或關閉時清除記憶體金鑰。
+6. 複製密碼到剪貼簿後，預設 30 秒清除。
+7. App 閒置後自動鎖定，預設 10 分鐘。
+8. 本機操作紀錄不得保存密碼內容。
+
+UI 方向：
+- 做成實際可用的桌面工具，不要做 landing page。
+- Windows 11 風格，乾淨、清楚、工作導向。
+- 介面要適合長期管理大量資料。
+- 避免大面積裝飾、hero 區、行銷式頁面。
+- 表單要清楚、密集但不混亂。
+- 主要操作按鈕要明確。
+
+驗收條件：
+- 可以在 Windows 開啟 App。
+- 第一次啟動可以建立 vault。
+- 可以用主密碼解鎖 vault。
+- 錯誤主密碼無法解鎖。
+- 可以新增、編輯、刪除三種類別紀錄。
+- 不同類別表單欄位不同。
+- 可以建立、編輯、刪除身份標籤。
+- 每筆紀錄可以套用多個身份標籤。
+- 可以搜尋與篩選紀錄。
+- 可以複製帳號 / 使用者代號與密碼。
+- 可以開啟登入網址。
+- 關閉 App 後重新開啟，資料仍存在。
+- 直接查看 SQLite database 時，看不到明文密碼或敏感欄位。
+
+請先檢查目前資料夾是否已有專案。如果沒有，請建立新專案並完成 MVP。完成後請回報：
+- 使用的技術與套件
+- 如何啟動開發環境
+- 如何打包 Windows exe
+- 主要檔案結構
+- 已完成的功能
+- 尚未完成或刻意延後的功能
+- 測試方式
