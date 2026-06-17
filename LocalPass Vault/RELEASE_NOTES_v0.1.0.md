@@ -4,7 +4,7 @@
 
 ## 下載檔案
 
-- 生活密碼小管家_0.1.0_x64-setup.exe
+- LocalPassVault_0.1.0_x64-setup.exe
 
 ## 主要功能
 
