@@ -1,0 +1,4 @@
+interface:
+  display_name: "Windows 單機小工具開發"
+  short_description: "規劃、開發、打包與發布 Windows 單機桌面小工具。"
+  default_prompt: "依照此 Skill 開發 Windows 單機小工具，完成 MVP、驗收、打包與 GitHub 發布。"
